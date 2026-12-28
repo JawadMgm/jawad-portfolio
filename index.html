@@ -97,6 +97,8 @@ main{position:relative;z-index:3}
 .card h3{font-family:var(--sans);font-stretch:112%;font-weight:800;font-size:clamp(17px,1.45vw,20px);letter-spacing:-.025em;line-height:1.05}
 .card .r{font-family:var(--hand);font-size:14px;color:#4a4a52;margin-top:8px;line-height:1.25}
 .card .open{display:inline-flex;align-items:center;gap:8px;font-family:var(--hand);font-weight:700;font-size:16px}
+.card .cov{display:block;width:calc(100% + 20px);height:auto;aspect-ratio:4/3;object-fit:cover;margin:-12px -10px 0}
+.card:has(.cov){gap:18px}
 .card.y{background:var(--yellow)}.card.b{background:var(--blue)}.card.p{background:var(--pink)}
 .tape{position:absolute;top:-12px;left:50%;width:84px;height:26px;margin-left:-42px;background:rgba(236,228,196,.72);transform:rotate(-3deg);box-shadow:0 2px 3px rgba(0,0,0,.18)}
 .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:clamp(30px,3.4vw,46px) 28px;padding-top:12px}
@@ -106,6 +108,8 @@ main{position:relative;z-index:3}
 .proj p{font-family:var(--hand);font-size:14px;line-height:1.35;margin-top:8px;color:#3d3526}
 .proj small{display:block;margin-top:12px;font-family:var(--hand);font-size:14px;color:#5a4f38}
 .proj.big{grid-column:span 2}
+.pl-links{display:flex;gap:18px;margin-top:12px;font-family:var(--hand);font-weight:700;font-size:15px}
+.pl-links a{border-bottom:2px solid currentColor}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px}
 .site{background:var(--paper);padding:12px 12px 20px;transform:rotate(var(--r,0deg));box-shadow:3px 14px 20px -8px rgba(0,0,0,.55);display:block}
 .site img{width:100%;height:auto;display:block}
@@ -163,7 +167,7 @@ dialog.lb .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0
 .card.rv.in{transform:rotate(var(--r,0deg)) perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-delay:0s!important}
-  .rv{opacity:1;transform:rotate(var(--r,0deg));transition:none}html{scroll-behavior:auto}.hn,.name span,.spot{opacity:1;transform:none}.strings path{stroke-dashoffset:0}
+  .rv{opacity:1;transform:rotate(var(--r,0deg));transition:none}html{scroll-behavior:auto}.hn,.name span{opacity:1;transform:none}.spot{opacity:.92}.strings path{stroke-dashoffset:0}
 }
 @media (max-width:900px){
   .hero{height:auto;padding:90px 0 40px;display:flex;flex-direction:column;gap:26px}
@@ -210,7 +214,7 @@ dialog.lb .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0
 
   <div class="anns">
     <a class="ann a1" href="#brands"><b>Brands</b><span>Photos, video and social for brands</span><svg class="arr" viewBox="0 0 90 70" aria-hidden="true"><path d="M6 62C22 20 52 10 82 14"/><path d="M70 4l13 10-12 9"/></svg></a>
-    <a class="ann a2" href="#projects"><b>Projects</b><span>Websites and software I built</span><svg class="arr" viewBox="0 0 90 70" aria-hidden="true"><path d="M6 62C22 20 52 10 82 14"/><path d="M70 4l13 10-12 9"/></svg></a>
+    <a class="ann a2" href="#projects"><b>Projects</b><span>Software, apps and demos</span><svg class="arr" viewBox="0 0 90 70" aria-hidden="true"><path d="M6 62C22 20 52 10 82 14"/><path d="M70 4l13 10-12 9"/></svg></a>
     <a class="ann a3" href="#about"><b>About me</b><span>Computer Science, BRAC University</span><svg class="arr" viewBox="0 0 90 70" aria-hidden="true"><path d="M6 62C22 20 52 10 82 14"/><path d="M70 4l13 10-12 9"/></svg></a>
     <a class="ann a4" href="#contact"><b>Contact</b><span>WhatsApp, email and Instagram</span><svg class="arr" viewBox="0 0 90 70" aria-hidden="true"><path d="M6 62C22 20 52 10 82 14"/><path d="M70 4l13 10-12 9"/></svg></a>
   </div>
@@ -226,12 +230,12 @@ dialog.lb .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0
   </div></section>
 
   <section class="board" id="sites"><div class="wrap">
-    <div class="bh rv"><h2>Websites</h2><p>Sites I built for businesses.</p></div>
+    <div class="bh rv"><h2>Websites</h2><p>Tap to open the live site.</p></div>
     <div class="sites" id="siteList"></div>
   </div></section>
 
   <section class="board" id="projects"><div class="wrap">
-    <div class="bh rv"><h2>Projects</h2><p>Software and research from my Computer Science degree.</p></div>
+    <div class="bh rv"><h2>Projects</h2><p>Software I built, most of it during my Computer Science degree.</p></div>
     <div class="projects" id="projList"></div>
   </div></section>
 
@@ -266,21 +270,25 @@ const CONTACT = { whatsapp: "8801311849520", whatsappShown: "01311849520", email
 
 /* Brands. Add `blurb` and `year` freely. */
 const BRANDS = [
-  { id: "trivents", name: "Trivents", role: "Content strategy and media platforms", year: "2026 to present", c: "y",
+  { id: "trivents", name: "Trivents", role: "Content strategy and media platforms", year: "2026 to present", c: "y", cover: "media/covers/trivents.jpg",
     link: "https://www.instagram.com/trivents_/",
     blurb: "Content strategy for an events brand: posts, carousels and reels on Instagram, Facebook and LinkedIn, plus proposals, briefs and decks." },
-  { id: "byd", name: "BYD Bangladesh", role: "Video and photography", year: "", c: "b", blurb: "Video and photo shoots." },
-  { id: "dmat", name: "dMAT", role: "In progress", year: "", c: "p", status: "progress", blurb: "" },
-  { id: "bongtong", name: "Bongtong Dhanmondi", role: "Photography", year: "", c: "y", blurb: "" },
-  { id: "moonskin", name: "Moonskin", role: "Product photography", year: "", c: "b", blurb: "Fragrances Violet Sun and Blue Lagoon." },
-  { id: "forever", name: "Forever Favors", role: "Social media management", year: "2025 to present", c: "p",
+  { id: "byd", name: "BYD Bangladesh", role: "Video and photography", year: "", c: "b", cover: "media/covers/byd.jpg", blurb: "Video and photo shoots." },
+  { id: "dmat", name: "dMAT (Dreco)", role: "Social media, content strategy and business analysis", year: "2026 to present", c: "p", cover: "media/covers/dreco.jpg",
+    link: "https://www.instagram.com/dreco.bd/", site: "https://dreco.dmatbd.com/",
+    blurb: "Dreco is dMAT's line of carpet tiles and flooring for offices, showrooms and public interiors. I plan and run its Instagram: the intro series, the collection carousels and the colour posts." },
+  { id: "bongtong", name: "Bongtong Dhanmondi", role: "Social media and content strategy", year: "2026 to present", c: "y", cover: "media/covers/bongtong-3.jpg",
+    link: "https://www.instagram.com/bongtong_dhanmondi/", blurb: "A home-style snack and comfort-food spot in Dhanmondi. I manage its Instagram and shoot and edit the food content." },
+  { id: "moonskin", name: "Moonskin", role: "Product photography", year: "", c: "b", cover: "media/moonskin/dsc_0732.jpg", blurb: "Fragrances Violet Sun and Blue Lagoon." },
+  { id: "forever", name: "Forever Favors", role: "Social media management", year: "2025 to 2026", c: "p",
     link: "https://www.instagram.com/forever.favors/",
     blurb: "The full social presence: planning, product photography, branded assets, ad concepts and captions in the brand's voice." }
 ];
 
 /* Work. One entry per piece. kind: "photo" or "video". brand: a BRANDS id.
    Photo:  { brand: "byd", kind: "photo", src: "media/byd-01.jpg", title: "Showroom" }
-   Instagram post or reel: { brand: "byd", kind: "photo", ig: "p/POST_CODE" }  (reels: ig: "reel/REEL_CODE")
+   Instagram post as a light picture that opens the post: { brand: "dmat", kind: "post", ig: "p/POST_CODE", src: "media/dreco/POST_CODE.jpg" }
+   Instagram post or reel, embedded: { brand: "byd", kind: "photo", ig: "p/POST_CODE" }  (reels: ig: "reel/REEL_CODE")
    Video:  { brand: "byd", kind: "video", type: "youtube", src: "YOUTUBE_ID", poster: "media/byd-poster.jpg", title: "Launch film" }
            { brand: "byd", kind: "video", type: "file", src: "media/byd.mp4", poster: "media/byd-poster.jpg", title: "Launch film" } */
 const WORKS = [
@@ -293,6 +301,33 @@ const WORKS = [
   { brand: "trivents", kind: "post", ig: "p/DeuCn0Th4UT" },
   { brand: "trivents", kind: "post", ig: "p/DdCHUzVzjRW" },
   { brand: "trivents", kind: "post", ig: "p/DeJ5woaTPDV" },
+  { brand: "dmat", kind: "post", ig: "p/DhdMwm8hoSj", src: "media/dreco/DhdMwm8hoSj.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dhan9lUH3SQ", src: "media/dreco/Dhan9lUH3SQ.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhYDMJrljhe", src: "media/dreco/DhYDMJrljhe.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhVeXrgBdTp", src: "media/dreco/DhVeXrgBdTp.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhS5ktOpM7s", src: "media/dreco/DhS5ktOpM7s.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhQUx8kveFd", src: "media/dreco/DhQUx8kveFd.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhNv_Aot7Q_", src: "media/dreco/DhNv_Aot7Q_.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhLLMSkBfXc", src: "media/dreco/DhLLMSkBfXc.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhImZnBpfVa", src: "media/dreco/DhImZnBpfVa.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhGBm-mlRVR", src: "media/dreco/DhGBm-mlRVR.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhDc0Ldws9R", src: "media/dreco/DhDc0Ldws9R.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DhA4BrqCYL2", src: "media/dreco/DhA4BrqCYL2.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dg-TQkjPXQ2", src: "media/dreco/Dg-TQkjPXQ2.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dg7ubNFN5Pt", src: "media/dreco/Dg7ubNFN5Pt.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dg5JqVXIJQe", src: "media/dreco/Dg5JqVXIJQe.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dg2sAUBBKvN", src: "media/dreco/Dg2sAUBBKvN.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dg0AEatC_-G", src: "media/dreco/Dg0AEatC_-G.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgxbPdmlqhj", src: "media/dreco/DgxbPdmlqhj.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dgu2eefhqrb", src: "media/dreco/Dgu2eefhqrb.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgsRp-rwFfi", src: "media/dreco/DgsRp-rwFfi.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dgps2_vN8i9", src: "media/dreco/Dgps2_vN8i9.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgnIr_Lldls", src: "media/dreco/DgnIr_Lldls.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgkjRD9lJYo", src: "media/dreco/DgkjRD9lJYo.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dgh-enpyUJl", src: "media/dreco/Dgh-enpyUJl.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgfZsPMh583", src: "media/dreco/DgfZsPMh583.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/Dgc040DhUVu", src: "media/dreco/Dgc040DhUVu.jpg" },
+  { brand: "dmat", kind: "post", ig: "p/DgaQ20po7In", src: "media/dreco/DgaQ20po7In.jpg" },
   { brand: "byd", kind: "photo", ig: "p/C7M6wLlSnVf" },
   { brand: "byd", kind: "photo", ig: "p/C7M7JdaSSyO" },
   { brand: "byd", kind: "photo", ig: "p/C7KM1zbyYX1" },
@@ -300,26 +335,25 @@ const WORKS = [
   { brand: "bongtong", kind: "photo", ig: "p/Df40RcpDzvm" },
   { brand: "bongtong", kind: "photo", ig: "p/Dfr53RAE-ho" },
   { brand: "bongtong", kind: "photo", ig: "p/DfpOutzmKSR" },
-  { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0723.jpg" },
-  { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0725.jpg" },
   { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0732.jpg" },
-  { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0736.jpg" },
-  { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0737.jpg" },
   { brand: "moonskin", kind: "photo", src: "media/moonskin/dsc_0739.jpg" },
   { brand: "moonskin", kind: "photo", src: "media/moonskin/visual-1.jpg" },
   { brand: "moonskin", kind: "photo", src: "media/moonskin/visual-2.jpg" },
   { brand: "moonskin", kind: "photo", src: "media/moonskin/visual-3.jpg" }
 ];
 
-/* Websites you built (this board appears once you add one): { name, url, blurb, src (screenshot) } */
-const SITES = [];
+/* Websites (this board appears once you add one): { name, url, blurb, src (screenshot) } */
+const SITES = [
+  { name: "Dreco", url: "https://dreco.dmatbd.com/", blurb: "Carpet tiles and flooring for working spaces, by dMAT.", src: "media/sites/dreco.jpg" }
+];
 
 const PROJECTS = [
-  { name: "Lecture Summarization System", big: 1, c: "var(--yellow)", blurb: "Transcribes recorded lectures and writes structured summaries students can study from. React and Node front end on MongoDB.", meta: "Final-year thesis, 2025–26. Python, NLP, React, Express, MongoDB" },
-  { name: "DhakaDrive", c: "var(--blue)", blurb: "Traffic reports, parking booking and vehicle help for Dhaka commuters. I built the vehicle services module: emergency directory, roadside assistance matching and maintenance booking.", meta: "Team project, 2025. TypeScript, SvelteKit, PostgreSQL, PostGIS" },
+  { name: "Lecture Summarization System", big: 1, c: "var(--yellow)", blurb: "Transcribes recorded lectures and writes structured summaries students can study from. React and Node front end on MongoDB.", links: [["Demo video", "https://drive.google.com/file/d/1SZO7qX7rn-7B1-oMG9t9LrCajzssCOqn/view"], ["GitHub", "https://github.com/JawadMgm/lecture-summarization"]], meta: "Final-year thesis, 2025–26. Python, NLP, React, Express, MongoDB" },
+  { name: "Atlas", c: "var(--pink)", blurb: "An installable app I built to run my client work: it tracks weekly reels, carousels and stories against targets, follows payment dates and reminds me before posting time.", meta: "Personal project, 2026. JavaScript, Service Workers, Google Sheets" },
+  { name: "DhakaDrive", c: "var(--blue)", blurb: "Traffic reports, parking booking and vehicle help for Dhaka commuters. I built the vehicle services module: emergency directory, roadside assistance matching and maintenance booking.", links: [["Demo video", "https://drive.google.com/file/d/12_ukAIfi8dAzywQQC6W2OIaucdwNZ6Sh/view"], ["GitHub", "https://github.com/JawadMgm/dhaka-drive"]], meta: "Team project, 2025. TypeScript, SvelteKit, PostgreSQL, PostGIS" },
   { name: "Customer Subscription Prediction", c: "var(--pink)", blurb: "Predicts which bank customers will subscribe to a term deposit from imbalanced call data, judged on ROC-AUC and recall rather than accuracy.", meta: "2024. Python, scikit-learn" },
   { name: "Unsupervised Music Generation", c: "var(--yellow)", blurb: "Generates original music across genres without labelled training data.", meta: "2025. Python, neural networks" },
-  { name: "3D Survival Island", c: "var(--blue)", blurb: "A survival game with day and night cycles, crafting and enemy AI.", meta: "2025. C/C++, OpenGL" },
+  { name: "3D Survival Island", c: "var(--blue)", blurb: "A survival game: gather resources, craft tools, and manage hunger, thirst and health while avoiding enemies.", links: [["Demo video", "https://drive.google.com/file/d/1tDy0Ve-Jk_x8F-VRzCLeBy7ixzlotqY-/view"], ["GitHub", "https://github.com/JawadMgm/3D-Survival-Island"]], meta: "2025. Python, OpenGL" },
   { name: "Cache Optimization in Matrix Multiplication", c: "var(--pink)", blurb: "Coursework on how memory access shapes matrix multiplication speed.", meta: "2024" }
 ];
 /* ===================== */
@@ -348,7 +382,7 @@ function strings() {
   const svg = $("#strings"), h = $(".hero").getBoundingClientRect();
   if (innerWidth <= 900) { svg.innerHTML = ""; return; }
   svg.setAttribute("viewBox", `0 0 ${h.width} ${h.height}`);
-  const pos = n => { const r = document.querySelector(`.hn${n} .pin`).getBoundingClientRect(); return [r.left + r.width / 2 - h.left, r.top + r.height / 2 - h.top]; };
+  const pos = n => { const e = document.querySelector(`.hn${n}`); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop]; };
   const link = (a, b, sag) => { const [x1, y1] = pos(a), [x2, y2] = pos(b);
     return `<path pathLength="1" d="M${x1} ${y1} C${x1} ${y1 + sag}, ${x2} ${y2 + sag}, ${x2} ${y2}"/>`; };
   svg.innerHTML = link(1, 2, 70) + link(3, 4, 70) + link(1, 3, 230);
@@ -357,20 +391,21 @@ addEventListener("resize", strings); strings(); document.fonts && document.fonts
 
 /* brand cards on the boards */
 const card = (b, i) => `<button class="card rv ${b.c}" style="--r:${rot(i)}deg" data-brand="${b.id}" aria-label="${esc(b.name)}, see the work">
-  <i class="tape" aria-hidden="true"></i><div><h3 translate="no">${esc(b.name)}</h3>${b.role ? `<div class="r">${esc(b.role)}</div>` : ""}</div>
-  <span class="open">${b.status === "progress" ? "In progress" : "See the work"} ${arrow}</span></button>`;
+  <i class="tape" aria-hidden="true"></i>${b.cover ? `<img class="cov" src="${esc(b.cover)}" alt="" width="720" height="540" loading="lazy">` : ""}<div><h3 translate="no">${esc(b.name)}</h3>${b.role ? `<div class="r">${esc(b.role)}</div>` : ""}</div>
+  <span class="open">See the work ${arrow}</span></button>`;
 $("#cards").innerHTML = BRANDS.map((b, i) => card(b, i)).join("");
 
 /* websites + projects */
 if (SITES.some(s => s.src)) {
   $("#siteList").innerHTML = SITES.filter(s => s.src).map((s, i) => `<${s.url ? "a" : "div"} class="site rv" style="--r:${rot(i)}deg" ${s.url ? `href="${esc(s.url)}" target="_blank" rel="noopener"` : ""}><img src="${esc(s.src)}" alt="" width="1280" height="800" loading="lazy"><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></${s.url ? "a" : "div"}>`).join("");
 } else $("#sites").remove();
-$("#projList").innerHTML = PROJECTS.map((p, i) => `<article class="proj rv ${p.big ? "big" : ""}" style="--r:${rot(i + 2)}deg;--c:${p.c}"><i class="pin ${i % 2 ? "n" : ""}"></i><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><small>${esc(p.meta)}</small></article>`).join("");
+$("#projList").innerHTML = PROJECTS.map((p, i) => `<article class="proj rv ${p.big ? "big" : ""}" style="--r:${rot(i + 2)}deg;--c:${p.c}"><i class="pin ${i % 2 ? "n" : ""}"></i><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><small>${esc(p.meta)}</small>${p.links ? `<div class="pl-links">${p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : ""}</article>`).join("");
 
 /* work sheet: category > brand > the pieces */
 const sheet = $("#sheet"), sh = $("#sh");
 const picsOf = (b, kind) => WORKS.filter(w => w.brand === b.id && w.kind === kind);
 const picHtml = (w, i, kind) => {
+  if (w.ig && w.src) return `<a class="pic" style="--r:${rot(i)}deg" href="https://www.instagram.com/${esc(w.ig)}/" target="_blank" rel="noopener" aria-label="${esc(b_name(w))} post, open on Instagram"><span class="ph"><img src="${esc(w.src)}" alt="" width="720" height="900" loading="lazy"></span><em>Open on Instagram</em></a>`;
   if (w.ig) return `<div class="pic ig ${w.ig.startsWith("reel") ? "reel" : ""}" style="--r:${rot(i)}deg"><iframe src="https://www.instagram.com/${esc(w.ig)}/embed/" title="${esc(w.title || "Instagram post")}" height="${w.ig.startsWith("reel") ? 660 : 560}" loading="lazy" allow="encrypted-media"></iframe><a class="igl" href="https://www.instagram.com/${esc(w.ig)}/" target="_blank" rel="noopener">View on Instagram</a></div>`;
   const img = w.poster || (w.type === "youtube" ? `https://i.ytimg.com/vi/${encodeURIComponent(w.src)}/hqdefault.jpg` : kind === "photo" ? w.src : "");
   const media = img ? `<img src="${esc(img)}" alt="" width="800" height="${kind === "photo" ? 1000 : 500}" loading="lazy">` : (kind === "video" && w.type !== "youtube" ? `<video src="${esc(w.src)}#t=0.5" muted playsinline preload="metadata"></video>` : "");
@@ -381,13 +416,13 @@ function openBrand(id, cat) {
   const b = BRANDS.find(x => x.id === id), of = k => WORKS.filter(w => w.brand === b.id && w.kind === k);
   const sections = cat ? [[cat === "photo" ? "Photos" : "Videos", [...of(cat), ...of("post")], cat]]
     : [["Photos", of("photo"), "photo"], ["Videos", of("video"), "video"], ["Posts and reels", of("post"), "photo"]];
-  const body = b.status === "progress" ? `<div class="empty">${esc(b.name)} is in progress. The work will be pinned here when it is ready.</div>`
-    : sections.map(([title, ws, k]) => ws.length ? `<h3 class="sec">${title}</h3><div class="pics">${ws.map((w, i) => picHtml(w, i, k)).join("")}</div>`
+  const body = sections.map(([title, ws, k]) => ws.length ? `<h3 class="sec">${title}</h3><div class="pics">${ws.map((w, i) => picHtml(w, i, k)).join("")}</div>`
         : cat ? `<h3 class="sec">${title}</h3><div class="empty">No ${cat === "photo" ? "photos" : "videos"} from ${esc(b.name)} are pinned here yet.</div>` : "").join("");
   sh.innerHTML = `<button class="back" id="back">Back to the wall</button>
     <h2 translate="no">${esc(b.name)}</h2>
     <p class="meta">${esc([b.role, b.year].filter(Boolean).join(" · "))}${b.blurb ? `<br>${esc(b.blurb)}` : ""}</p>
-    ${b.link ? `<a class="igbtn" href="${esc(b.link)}" target="_blank" rel="noopener">See ${esc(b.name)} on Instagram</a>` : ""}` + (body || (b.link ? "" : `<div class="empty">No work from ${esc(b.name)} is pinned here yet.</div>`));
+    ${b.link ? `<a class="igbtn" href="${esc(b.link)}" target="_blank" rel="noopener">See ${esc(b.name)} on Instagram</a>` : ""}
+    ${b.site ? `<a class="igbtn" href="${esc(b.site)}" target="_blank" rel="noopener">Visit the website</a>` : ""}` + (body || (b.link ? "" : `<div class="empty">No work from ${esc(b.name)} is pinned here yet.</div>`));
   sheet.showModal(); sheet.scrollTop = 0;
   $("#back").onclick = () => sheet.close();
 }
