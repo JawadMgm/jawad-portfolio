@@ -13,8 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="JobBot, a job agent that applies by itself">
 <meta property="og:description" content="It scans thousands of job listings, scores the ones that fit, and applies by itself to strong matches inside its owner's rules. Built by Mahir Jawad Chowdhury.">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23262626' d='M2 1h28v14H2z'/%3E%3Cpath fill='%23161616' d='M2 17h28v14H2z'/%3E%3Cpath fill='%23f4f2ec' d='M15 5h6v10h-6zM15 17h6v4a6 6 0 0 1-12 0h5z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2b1e15">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23cdb285' d='M1 1h14v12H1zM4 13h8v2H4z'/%3E%3Cpath fill='%230b130d' d='M3 3h10v8H3z'/%3E%3Cpath fill='%2391cf85' d='M9 4h2v4h-1v1H6V8H5V7h2v1h2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="sample.js" defer></script>
 <script src="app.js" defer></script>
@@ -24,61 +24,91 @@
 
 <p class="demo-bar"><strong>Demo with sample data.</strong> Every job, company and number is invented, and the buttons only change this page.</p>
 
-<header class="wrap top">
-  <h1><span class="name" aria-hidden="true"><span class="flap">J</span><span class="flap">o</span><span class="flap">b</span><span class="flap">B</span><span class="flap">o</span><span class="flap">t</span></span><span class="hush">JobBot</span></h1>
-  <div class="about">
-    <p class="intro">Reads the open jobs on Bdjobs day and night, scores the ones that fit and applies to the best by itself.</p>
-    <p class="now"><span id="state"></span> <span id="line" role="status">Loading</span></p>
-    <p class="dim" id="facts"></p>
+<div class="desk">
+  <header class="brand"><h1>JobBot</h1><span class="bow" aria-hidden="true"></span></header>
+
+  <aside class="box" id="box" tabindex="-1" aria-labelledby="boxhead">
+    <h2 id="boxhead">Needs you <b id="count" hidden></b></h2>
+    <p class="hush" id="boxsay" role="status"></p>
+    <div id="notes"></div>
+  </aside>
+
+  <nav class="menu" aria-label="Lists">
+    <div id="keys"></div>
+    <a href="#how"><svg class="i" aria-hidden="true"><use href="#i-how"/></svg>How it works</a>
+  </nav>
+
+  <section class="status" aria-labelledby="stathead">
+    <h2 id="stathead">System status</h2>
+    <dl id="facts"></dl>
+  </section>
+
+  <div class="monitor">
+    <p class="plate" id="plate" aria-hidden="true"></p>
+    <div class="screen" tabindex="0" role="region" aria-label="JobBot's screen">
+      <header class="top">
+        <h2 id="state">Loading</h2>
+        <svg class="art" viewBox="0 0 38 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 1h6v2h4v5h-5V7H6v1H1V3h4zm1 1v1h4V2zM1 9h5v1h4V9h5v6H1zm6-1h2v1H7zM19 3h18v12H19zm1 2v9h16V5l-6 5h-4zm1-1 6 5h2l6-5z" fill-rule="evenodd"/></svg>
+        <span class="bow" aria-hidden="true"></span>
+        <p id="line" role="status">Getting the latest from JobBot.</p>
+        <div class="acts">
+          <button class="go" id="scan" data-key="scan" type="button" hidden>Search now</button>
+          <button id="sendgo" data-key="sendgo" type="button" hidden>Send now</button>
+          <button id="pause" data-key="pause" type="button" hidden>Pause sending</button>
+        </div>
+      </header>
+
+      <main id="view" tabindex="-1"><noscript>This page needs JavaScript.</noscript></main>
+
+      <section class="how" id="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><h3>Search</h3><p>Every few hours it scans all open listings on Bdjobs, a job site in Bangladesh, through the site's public search data.</p></li>
+          <li><h3>Filter</h3><p>Plain code checks title, location, experience, pay and deadline. Most ads stop here, before any AI is used.</p></li>
+          <li><h3>Score</h3><p>Claude compares each remaining ad with the CV and returns a score out of 10, one reason, and anything to check first.</p></li>
+          <li><h3>Decide</h3><p>A strong match inside the owner's rules on pay, experience, location and eligibility goes ahead by itself, a few a day. Weaker ones wait for a yes or a skip.</p></li>
+          <li><h3>Apply</h3><p>A Python program drives its own Chrome window and sends the application on Bdjobs, with the salary the rules worked out. No AI reads the apply page.</p></li>
+        </ol>
+        <div class="about">
+          <div>
+            <h3>Built with</h3>
+            <p>Python (with PyMuPDF to read the CV and Playwright to drive Chrome), Claude with a fixed JSON answer format, Windows Task Scheduler every 15 minutes, and a front end in plain HTML, CSS and JavaScript.</p>
+          </div>
+          <div>
+            <h3>When it stops and asks</h3>
+            <p>An ad that wants something extra, a question on the form, a salary warning it cannot settle inside the owner's range, or an unclear result: it holds that job and says why in the Needs you box. It also stops when the site signs out. The owner signs in themselves, and can pause it at any time.</p>
+          </div>
+          <div>
+            <h3>Built carefully</h3>
+            <p>Job ads are written by strangers, so they are handled as data: the scoring model gets no tools, and ad text can never run as code on this page. The real screen only opens on the owner's PC.</p>
+          </div>
+          <div>
+            <h3>Where it stands</h3>
+            <p>It runs around the clock while the owner's PC is on. Applications have been sent to Bdjobs this way; the sending step is new, so it holds anything it does not recognise. Telegram reports and read-only Gmail tracking are written but not in daily use yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>Built by <a href="https://jawadmgm.github.io/jawad-portfolio/">Mahir Jawad Chowdhury</a>. Set in Cairopixel, Ostsatz Saison and Google Sans, all under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+      </footer>
+    </div>
+    <p class="chin" aria-hidden="true"><span class="bow"></span><span class="vents"></span><span class="power" id="power"></span></p>
   </div>
-  <div class="acts">
-    <button id="sendgo" data-key="sendgo" type="button" hidden></button>
-    <button class="go" id="scan" data-key="scan" type="button">Search now</button>
-    <button id="pause" data-key="pause" type="button" hidden>Pause</button>
-  </div>
-</header>
-<div class="wrap tabs">
-  <nav id="keys" aria-label="Lists"></nav>
-  <a href="#how">How it works</a>
 </div>
 
 <p class="toast" id="toast" role="status"></p>
-<main class="wrap" id="view" tabindex="-1"><noscript>This page needs JavaScript.</noscript></main>
 
-<section class="how" id="how">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><h3 class="flap"><span>Search</span></h3><p>Every few hours it scans all open listings on Bdjobs, a job site in Bangladesh, through the site's public search data.</p></li>
-      <li><h3 class="flap"><span>Filter</span></h3><p>Plain code checks title, location, experience, pay and deadline. Most ads stop here, before any AI is used.</p></li>
-      <li><h3 class="flap"><span>Score</span></h3><p>Claude compares each remaining ad with the CV and returns a score out of 10, one reason, and anything to check first.</p></li>
-      <li><h3 class="flap"><span>Decide</span></h3><p>A strong match inside the owner's rules on pay, experience, location and eligibility goes ahead by itself, a few a day. Weaker ones wait for a yes or a skip.</p></li>
-      <li><h3 class="flap"><span>Apply</span></h3><p>A Python program drives its own Chrome window and sends the application on Bdjobs, with the salary the rules worked out. No AI reads the apply page.</p></li>
-    </ol>
-    <div class="notes">
-      <div>
-        <h3>Built with</h3>
-        <p>Python (with PyMuPDF to read the CV and Playwright to drive Chrome), Claude with a fixed JSON answer format, Windows Task Scheduler every 15 minutes, and a front end in plain HTML, CSS and JavaScript.</p>
-      </div>
-      <div>
-        <h3>When it stops and asks</h3>
-        <p>An ad that wants something extra, a question on the form, a salary warning it cannot settle inside the owner's range, or an unclear result: it holds that job and says why. It also stops when the site signs out. The owner signs in themselves, and can pause it at any time.</p>
-      </div>
-      <div>
-        <h3>Built carefully</h3>
-        <p>Job ads are written by strangers, so they are handled as data: the scoring model gets no tools, and ad text can never run as code on this page. The real screen only opens on the owner's PC.</p>
-      </div>
-      <div>
-        <h3>Where it stands</h3>
-        <p>It runs around the clock while the owner's PC is on. Applications have been sent to Bdjobs this way; the sending step is new, so it holds anything it does not recognise. Telegram reports and read-only Gmail tracking are written but not in daily use yet.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="wrap">
-  <p>Built by <a href="https://jawadmgm.github.io/jawad-portfolio/">Mahir Jawad Chowdhury</a></p>
-  <p>Set in Ostsatz Saison and Newsreader, both under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
-</footer>
+<svg hidden>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></symbol>
+  <symbol id="i-strong" viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></symbol>
+  <symbol id="i-approved" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3.500 2.500"/></symbol>
+  <symbol id="i-all" viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18M12 12v2.500"/></symbol>
+  <symbol id="i-applied" viewBox="0 0 24 24"><path d="M3 5.500h18v13H3zM3 6l9 7 9-7"/></symbol>
+  <symbol id="i-how" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.9.500-1.200 1-1.200 1.800M12 16.500v.5"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500 20.500 20.500"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 5h12v16H6zM9 3h6v4H9zM9 13.500l2.200 2.200L15.200 11"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
 </body>
 </html>
