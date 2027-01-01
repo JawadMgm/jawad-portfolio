@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobBot, a job agent that applies by itself</title>
+<meta name="description" content="An agent that scans thousands of job listings, scores the ones that fit, and applies by itself to strong matches inside its owner's rules.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jawadmgm.github.io/jawad-portfolio/jobbot/">
+<meta property="og:image" content="https://jawadmgm.github.io/jawad-portfolio/jobbot/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="JobBot, a job agent that applies by itself">
+<meta property="og:description" content="It scans thousands of job listings, scores the ones that fit, and applies by itself to strong matches inside its owner's rules. Built by Mahir Jawad Chowdhury.">
+<meta name="theme-color" content="#06171a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2c2f'/%3E%3Crect x='4' y='8' width='24' height='16' rx='3' fill='%23ffd56a'/%3E%3Crect x='18' y='6' width='3' height='20' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="sample.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="jump" href="#view">Go to the list</a>
+
+<div>
+  <p class="demo-bar"><strong>Demo with sample data.</strong> Every job, company and number is invented, and the buttons only change this page.</p>
+  <div class="intro wrap">
+    <p class="pitch">An agent that listens for the right job and applies by itself.</p>
+    <p>JobBot scans thousands of job listings, drops the ones that break the rules, and has Claude score the rest. Strong matches get an application, a few a day. Anything unusual waits for its owner. <a href="#how">See how it works</a></p>
+  </div>
+</div>
+
+<header class="radio wrap">
+  <div class="top">
+    <h1>JobBot</h1>
+    <div class="state">
+      <p class="lamp" id="lamp"><span id="head">Warming up</span></p>
+      <p id="mode"></p>
+      <p id="facts"></p>
+    </div>
+    <div class="controls">
+      <button class="power" id="scan" data-key="scan" type="button">Search now</button>
+      <button id="pause" data-key="pause" type="button" hidden>Pause</button>
+    </div>
+  </div>
+
+  <div class="sender" id="sender">
+    <p role="status"><b id="sendhead"></b> <span id="sendnote"></span></p>
+    <button id="sendgo" data-key="sendgo" type="button" hidden></button>
+  </div>
+
+  <div id="tuner">
+    <div class="glass" id="glass" aria-hidden="true">
+      <span class="strong-line"></span>
+      <div id="marks"></div>
+      <div id="needle"></div>
+      <div id="days"></div>
+    </div>
+    <div class="deck">
+      <div class="tuned" id="tuned"></div>
+      <div class="wheel">
+        <label for="tune" id="tunelabel">Tune through the open jobs</label>
+        <input type="range" id="tune" min="0" max="0" value="0" step="1">
+        <p class="legend">Each bar is a job on its closing day. Taller is a better match, above the dashed line is 7 of 10 or more, and a ball on top means approved (red if it needs you).</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="keys" id="keys" aria-label="Lists"></nav>
+</header>
+
+<p class="toast" id="toast" role="status"></p>
+<main class="wrap" id="view" tabindex="-1"><noscript>This page needs JavaScript.</noscript></main>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="path">
+      <li><h3>Search</h3><p>Every few hours it scans all open listings on Bdjobs, a job site in Bangladesh, through the site's public search data.</p></li>
+      <li><h3>Filter</h3><p>Plain code checks title, location, experience, pay and deadline. Most ads stop here, before any AI is used.</p></li>
+      <li><h3>Score</h3><p>Claude compares each remaining ad with the CV and returns a score out of 10, one reason, and anything to check first.</p></li>
+      <li class="gate"><h3>Decide</h3><p>A strong match inside the owner's rules on pay, experience, location and eligibility goes ahead by itself, a few a day. Weaker ones wait for a yes or a skip.</p></li>
+      <li><h3>Apply</h3><p>A Python program drives its own Chrome window and sends the application on Bdjobs, with the salary the rules worked out. No AI reads the apply page.</p></li>
+    </ol>
+    <div class="notes">
+      <div>
+        <h3>Built with</h3>
+        <p>Python (with PyMuPDF to read the CV and Playwright to drive Chrome), Claude with a fixed JSON answer format, Windows Task Scheduler every 15 minutes, and a front end in plain HTML, CSS and JavaScript.</p>
+      </div>
+      <div>
+        <h3>When it stops and asks</h3>
+        <p>An ad that wants something extra, a question on the form, a salary warning it cannot settle inside the owner's range, or an unclear result: it holds that job and says why. It also stops when the site signs out. The owner signs in themselves, and can pause it at any time.</p>
+      </div>
+      <div>
+        <h3>Built carefully</h3>
+        <p>Job ads are written by strangers, so they are handled as data: the scoring model gets no tools, and ad text can never run as code on this page. The real screen only opens on the owner's PC.</p>
+      </div>
+      <div>
+        <h3>Where it stands</h3>
+        <p>It runs around the clock while the owner's PC is on. Applications have been sent to Bdjobs this way; the sending step is new, so it holds anything it does not recognise. Telegram reports and read-only Gmail tracking are written but not in daily use yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Built by <a href="https://jawadmgm.github.io/jawad-portfolio/">Mahir Jawad Chowdhury</a></p>
+  <p>Set in Monoton, Federo and Google Sans, all under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+</footer>
+</body>
+</html>
