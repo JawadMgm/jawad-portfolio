@@ -1,6 +1,5 @@
-Monoton-Regular.ttf: Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk), with Reserved Font Names "Monoton"
-Federo-Regular.ttf: Copyright (c) 2011, Cyreal (www.cyreal.org), with Reserved Font Name "Federo".
-GoogleSans-Regular.ttf, GoogleSans-SemiBold.ttf: Copyright 2025 The Google Sans Project Authors (https://github.com/googlefonts/googlesans). Cut down to Latin characters for this page.
+OstsatzSaison-Regular.ttf: Copyright (c) 2026, civico GmbH
+Newsreader-Medium.ttf, Newsreader-SemiBold.ttf: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

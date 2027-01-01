@@ -13,8 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="JobBot, a job agent that applies by itself">
 <meta property="og:description" content="It scans thousands of job listings, scores the ones that fit, and applies by itself to strong matches inside its owner's rules. Built by Mahir Jawad Chowdhury.">
-<meta name="theme-color" content="#06171a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2c2f'/%3E%3Crect x='4' y='8' width='24' height='16' rx='3' fill='%23ffd56a'/%3E%3Crect x='18' y='6' width='3' height='20' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23262626' d='M2 1h28v14H2z'/%3E%3Cpath fill='%23161616' d='M2 17h28v14H2z'/%3E%3Cpath fill='%23f4f2ec' d='M15 5h6v10h-6zM15 17h6v4a6 6 0 0 1-12 0h5z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script src="sample.js" defer></script>
 <script src="app.js" defer></script>
@@ -22,52 +22,25 @@
 <body>
 <a class="jump" href="#view">Go to the list</a>
 
-<div>
-  <p class="demo-bar"><strong>Demo with sample data.</strong> Every job, company and number is invented, and the buttons only change this page.</p>
-  <div class="intro wrap">
-    <p class="pitch">An agent that listens for the right job and applies by itself.</p>
-    <p>JobBot scans thousands of job listings, drops the ones that break the rules, and has Claude score the rest. Strong matches get an application, a few a day. Anything unusual waits for its owner. <a href="#how">See how it works</a></p>
-  </div>
-</div>
+<p class="demo-bar"><strong>Demo with sample data.</strong> Every job, company and number is invented, and the buttons only change this page.</p>
 
-<header class="radio wrap">
-  <div class="top">
-    <h1>JobBot</h1>
-    <div class="state">
-      <p class="lamp" id="lamp"><span id="head">Warming up</span></p>
-      <p id="mode"></p>
-      <p id="facts"></p>
-    </div>
-    <div class="controls">
-      <button class="power" id="scan" data-key="scan" type="button">Search now</button>
-      <button id="pause" data-key="pause" type="button" hidden>Pause</button>
-    </div>
+<header class="wrap top">
+  <h1><span class="name" aria-hidden="true"><span class="flap">J</span><span class="flap">o</span><span class="flap">b</span><span class="flap">B</span><span class="flap">o</span><span class="flap">t</span></span><span class="hush">JobBot</span></h1>
+  <div class="about">
+    <p class="intro">Reads the open jobs on Bdjobs day and night, scores the ones that fit and applies to the best by itself.</p>
+    <p class="now"><span id="state"></span> <span id="line" role="status">Loading</span></p>
+    <p class="dim" id="facts"></p>
   </div>
-
-  <div class="sender" id="sender">
-    <p role="status"><b id="sendhead"></b> <span id="sendnote"></span></p>
+  <div class="acts">
     <button id="sendgo" data-key="sendgo" type="button" hidden></button>
+    <button class="go" id="scan" data-key="scan" type="button">Search now</button>
+    <button id="pause" data-key="pause" type="button" hidden>Pause</button>
   </div>
-
-  <div id="tuner">
-    <div class="glass" id="glass" aria-hidden="true">
-      <span class="strong-line"></span>
-      <div id="marks"></div>
-      <div id="needle"></div>
-      <div id="days"></div>
-    </div>
-    <div class="deck">
-      <div class="tuned" id="tuned"></div>
-      <div class="wheel">
-        <label for="tune" id="tunelabel">Tune through the open jobs</label>
-        <input type="range" id="tune" min="0" max="0" value="0" step="1">
-        <p class="legend">Each bar is a job on its closing day. Taller is a better match, above the dashed line is 7 of 10 or more, and a ball on top means approved (red if it needs you).</p>
-      </div>
-    </div>
-  </div>
-
-  <nav class="keys" id="keys" aria-label="Lists"></nav>
 </header>
+<div class="wrap tabs">
+  <nav id="keys" aria-label="Lists"></nav>
+  <a href="#how">How it works</a>
+</div>
 
 <p class="toast" id="toast" role="status"></p>
 <main class="wrap" id="view" tabindex="-1"><noscript>This page needs JavaScript.</noscript></main>
@@ -75,12 +48,12 @@
 <section class="how" id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <ol class="path">
-      <li><h3>Search</h3><p>Every few hours it scans all open listings on Bdjobs, a job site in Bangladesh, through the site's public search data.</p></li>
-      <li><h3>Filter</h3><p>Plain code checks title, location, experience, pay and deadline. Most ads stop here, before any AI is used.</p></li>
-      <li><h3>Score</h3><p>Claude compares each remaining ad with the CV and returns a score out of 10, one reason, and anything to check first.</p></li>
-      <li class="gate"><h3>Decide</h3><p>A strong match inside the owner's rules on pay, experience, location and eligibility goes ahead by itself, a few a day. Weaker ones wait for a yes or a skip.</p></li>
-      <li><h3>Apply</h3><p>A Python program drives its own Chrome window and sends the application on Bdjobs, with the salary the rules worked out. No AI reads the apply page.</p></li>
+    <ol class="steps">
+      <li><h3 class="flap"><span>Search</span></h3><p>Every few hours it scans all open listings on Bdjobs, a job site in Bangladesh, through the site's public search data.</p></li>
+      <li><h3 class="flap"><span>Filter</span></h3><p>Plain code checks title, location, experience, pay and deadline. Most ads stop here, before any AI is used.</p></li>
+      <li><h3 class="flap"><span>Score</span></h3><p>Claude compares each remaining ad with the CV and returns a score out of 10, one reason, and anything to check first.</p></li>
+      <li><h3 class="flap"><span>Decide</span></h3><p>A strong match inside the owner's rules on pay, experience, location and eligibility goes ahead by itself, a few a day. Weaker ones wait for a yes or a skip.</p></li>
+      <li><h3 class="flap"><span>Apply</span></h3><p>A Python program drives its own Chrome window and sends the application on Bdjobs, with the salary the rules worked out. No AI reads the apply page.</p></li>
     </ol>
     <div class="notes">
       <div>
@@ -105,7 +78,7 @@
 
 <footer class="wrap">
   <p>Built by <a href="https://jawadmgm.github.io/jawad-portfolio/">Mahir Jawad Chowdhury</a></p>
-  <p>Set in Monoton, Federo and Google Sans, all under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+  <p>Set in Ostsatz Saison and Newsreader, both under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
 </footer>
 </body>
 </html>
