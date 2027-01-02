@@ -91,8 +91,8 @@ function stateOf(j) {
   if (!canAuto(j) || !data.auto.on) return [isStrong(j) ? "You decide" : "Weaker match", ""];
   if (data.auto.paused) return ["Paused", ""];
   if (sending().mode === "ask") return [data.applier.state === "signin" ? "Waits for sign-in" : "Sending stopped", ""];
-  if (lost || data.stale) return ["JobBot is not running", ""];
-  return !limitHit() ? ["JobBot can apply", "teal"] : lastDay(j) ? ["Daily limit reached", "rust"] : ["Waits for tomorrow", ""];
+  if (lost || data.stale) return ["Gigsy is not running", ""];
+  return !limitHit() ? ["Gigsy can apply", "teal"] : lastDay(j) ? ["Daily limit reached", "rust"] : ["Waits for tomorrow", ""];
 }
 
 /* "Apply now" and "Apply anyway" send a real application, so each button names its job. */
@@ -130,6 +130,10 @@ const appliedRow = (a) => row(keyOf(a), a, ["Sent", "teal"], a.date === data.tod
   a.reason || a.link ? () => [a.reason ? el("p", {}, a.reason) : null, el("div", { class: "acts" }, link(a.link, "Read the ad", nameOf(a)))] : null);
 const keyOf = (a) => `${a.title}|${a.company}|${a.date}`;
 const list = (rows) => el("ul", { class: "sheet" }, rows);
+const sentView = () => [
+  ["Strong matches you applied to", data.applied.filter(isStrong), "None scored 7 or more yet."],
+  ["Other applications", data.applied.filter((a) => !isStrong(a)), "None."],
+].map(([title, rows, empty]) => section(`${title} (${rows.length})`, null, rows.length ? list(rows.map(appliedRow)) : el("p", { class: "empty" }, empty)));
 
 function card(j) {
   const fit = el("progress", { max: 10, value: j.score || 0, "aria-label": "Fit with your CV" });
@@ -159,16 +163,16 @@ function headline() {
   const s = sending(), a = data.auto, run = data.last_run;
   const last = run ? `last searched ${stamp(run.time)}` : "has not searched yet", next = data.stale ? "is not checking in now" : `${run ? "searches again" : "starts"} ${nextSearch()}`;
   const sent = `has sent ${since(0) ? plural(since(0), "application") : "nothing"} today`;
-  if (lost) return ["No contact", "This screen cannot reach JobBot, so what you see may be old.", false];
+  if (lost) return ["No contact", "This screen cannot reach Gigsy, so what you see may be old.", false];
   if (s.mode === "ask") return data.applier.state === "signin"
-    ? ["Sign-in needed", `JobBot cannot send anything until you sign in to Bdjobs. It ${last}, ${next}, and ${sent}.`, false]
-    : ["Sending stopped", `JobBot is still looking for jobs, but sending has stopped. It ${last}, ${next}, and ${sent}.`, false];
-  if (s.mode === "on") return ["Sending now", `JobBot is sending ${s.note.includes(" at ") ? `your application for ${s.note}` : "your applications"}. It ${last}, ${next}, and ${sent}.`, true];
-  if (data.busy) return ["Searching now", `JobBot is reading and scoring new ads right now. It ${last}, and ${sent}.`, true];
-  if (data.stale) return ["Not running", `JobBot has gone quiet. It ${last}, and ${sent}.`, false];
+    ? ["Sign-in needed", `Gigsy cannot send anything until you sign in to Bdjobs. It ${last}, ${next}, and ${sent}.`, false]
+    : ["Sending stopped", `Gigsy is still looking for jobs, but sending has stopped. It ${last}, ${next}, and ${sent}.`, false];
+  if (s.mode === "on") return ["Sending now", `Gigsy is sending ${s.note.includes(" at ") ? `your application for ${s.note}` : "your applications"}. It ${last}, ${next}, and ${sent}.`, true];
+  if (data.busy) return ["Searching now", `Gigsy is reading and scoring new ads right now. It ${last}, and ${sent}.`, true];
+  if (data.stale) return ["Not running", `Gigsy has gone quiet. It ${last}, and ${sent}.`, false];
   const wait = s.n ? ` ${plural(s.n, "job")} will go within 15 minutes.` : "";
-  if (a.on && a.paused) return ["Sending paused", `JobBot still looks for jobs, but sends only the ones you choose until you press Resume sending. It ${last}, ${next}, and ${sent}.${wait}`, true];
-  return ["Looking for jobs", `JobBot is looking for jobs for you${a.on ? "" : " and applies only to the ones you choose"}: it ${last}, ${next}, and ${sent}.${wait}`, true];
+  if (a.on && a.paused) return ["Sending paused", `Gigsy still looks for jobs, but sends only the ones you choose until you press Resume sending. It ${last}, ${next}, and ${sent}.${wait}`, true];
+  return ["Looking for jobs", `Gigsy is looking for jobs for you${a.on ? "" : " and applies only to the ones you choose"}: it ${last}, ${next}, and ${sent}.${wait}`, true];
 }
 
 function drawTop(g) {
@@ -179,7 +183,7 @@ function drawTop(g) {
   $("plate").textContent = pretty(data.today, { day: "numeric", month: "short", year: "numeric" });
   const quiet = lost || data.stale, short = (t) => cap(t.replace(/^today (at|around) /, ""));
   $("facts").replaceChildren(...[
-    ["JobBot", lost ? "No contact" : data.stale ? "Not running" : "On"],
+    ["Gigsy", lost ? "No contact" : data.stale ? "Not running" : "On"],
     ["Last seen", data.last_tick ? short(stamp(data.last_tick)) : "Never"],
     ["Next search", quiet ? "Unknown" : short(nextSearch())],
     ["Sent on its own", !a.on ? "Off" : a.paused ? "Paused" : `${a.today} of ${a.daily} today`],
@@ -199,7 +203,7 @@ function drawTop(g) {
 const PROBLEMS = [ // what jobbot.py writes, in plain words
   [/^Bdjobs search failed/, "The last search could not read Bdjobs", "It tries again at the next search. If this stays, check the internet connection, then press Search now."],
   [/^LinkedIn tracking failed/, "LinkedIn emails could not be read", "Your job search goes on. It tries again at the next search."],
-  [/^Claude could not judge (\d+)/, "Some ads could not be scored ($1)", "JobBot tries them again at the next search. If this stays, check that Claude is signed in on this PC."],
+  [/^Claude could not judge (\d+)/, "Some ads could not be scored ($1)", "Gigsy tries them again at the next search. If this stays, check that Claude is signed in on this PC."],
   [/^(\d+) job\(s\) still waiting/, "Some ads are still waiting for a score ($1)", "They are scored at the next search. Press Search now to do it sooner."],
 ];
 /* rank: sign-in, then trouble, then everything else by its date. */
@@ -209,14 +213,14 @@ function needs() {
     el("p", { class: "tag" }, pill(state), due ? el("span", {}, cap(when(due, job ? "closes" : "due"))) : null),
     el("h3", {}, title), firm ? el("p", { class: "firm" }, firm) : null, text, el("div", { class: "acts" }, acts)) });
   const trouble = (word, title, text, acts) => add(1, "", [word, "rust"], title, "", el("p", {}, text), acts);
-  if (lost) trouble("No contact", "This screen cannot reach JobBot", "Press Try again. If that does not help, close this page and open \"open dashboard.bat\" in the JobBot folder.", button("Try again", "reload", load, "go"));
+  if (lost) trouble("No contact", "This screen cannot reach Gigsy", "Press Try again. If that does not help, close this page and open \"open dashboard.bat\" in the JobBot folder.", button("Try again", "reload", load, "go"));
   if (!data) return out;
   const a = data.applier, s = sending(), scan = (key) => data.busy ? null : button("Search now", key, () => press("scan", {}), "go");
   if (a.state === "signin") add(0, "", ["Signed out", "rust"], a.running ? "Sign in to Bdjobs in the Chrome window" : "Sign in to Bdjobs", "",
-    el("p", {}, a.running ? "JobBot opened its own Chrome window and is waiting there. Sending starts once you are in." : "JobBot cannot send anything until you do. The button opens its Chrome window; sign in there and it sends what is waiting."),
+    el("p", {}, a.running ? "Gigsy opened its own Chrome window and is waiting there. Sending starts once you are in." : "Gigsy cannot send anything until you do. The button opens its Chrome window; sign in there and it sends what is waiting."),
     s.go && act("apply", s.go, {}, "go", "approved jobs"));
-  else if (s.mode === "ask") trouble("Stopped", "Sending has stopped", `Something went wrong while applying (${a.note.match(/stopped: (\w+)/)?.[1] || "no reason given"}). JobBot tries again within 15 minutes, or you can try now.`, act("apply", s.go, {}, "go", "approved jobs"));
-  if (data.stale) trouble("Not running", "JobBot has stopped checking in", `Last seen ${stamp(data.last_tick)}. Check that the PC is awake and signed in to Windows. If this stays, restart the PC.`, scan("scanstale"));
+  else if (s.mode === "ask") trouble("Stopped", "Sending has stopped", `Something went wrong while applying (${a.note.match(/stopped: (\w+)/)?.[1] || "no reason given"}). Gigsy tries again within 15 minutes, or you can try now.`, act("apply", s.go, {}, "go", "approved jobs"));
+  if (data.stale) trouble("Not running", "Gigsy has stopped checking in", `Last seen ${stamp(data.last_tick)}. Check that the PC is awake and signed in to Windows. If this stays, restart the PC.`, scan("scanstale"));
   if (data.late) trouble("Late", "Today's main search has not run", `It should have started after ${data.daily_hour}:00. Press Search now to run it.`, scan("scanlate"));
   for (const p of data.last_run?.problems || []) {
     const [match, title, text] = PROBLEMS.find(([m]) => m.test(p)) || [/^/, "The last search had a problem", p];
@@ -224,10 +228,10 @@ function needs() {
   }
   for (const j of data.open.filter((x) => x.hold && !isSending(x))) add(2, j.deadline, stateOf(j), j.title, j.company, el("p", {}, j.hold), jobActs(j), j);
   for (const x of data.todo) add(2, x.due, ["To do", "teal"], x.text, "", el("p", {}, "Only you can do this one."), [act("done", "Done", { todo: x.id }, "go", x.text), link(x.link, "Open", x.text)]);
-  // good matches JobBot will not take by itself; ones it could take wait here only when it will not get to them in time
+  // good matches Gigsy will not take by itself; ones it could take wait here only when it will not get to them in time
   for (const j of data.open.filter((x) => isStrong(x) && !x.approved && (!canAuto(x) || (x.deadline && daysTo(x.deadline) <= 3 && !(autoLive() && !(limitHit() && lastDay(x))))))) {
     add(2, j.deadline, stateOf(j), j.title, j.company, // "Apply anyway" covers the checks, so they must be in sight
-      el("p", {}, `A ${j.score}/10 fit, asking Tk ${j.ask}. ` + (j.checks.length ? `Can you do this: ${j.checks.join("; ")}?` : canAuto(j) && autoLive() ? "JobBot has sent its limit for today, and this closes today, so only you can still send it." : "JobBot will not send this one by itself, so it is yours to choose.")), jobActs(j), j);
+      el("p", {}, `A ${j.score}/10 fit, asking Tk ${j.ask}. ` + (j.checks.length ? `Can you do this: ${j.checks.join("; ")}?` : canAuto(j) && autoLive() ? "Gigsy has sent its limit for today, and this closes today, so only you can still send it." : "Gigsy will not send this one by itself, so it is yours to choose.")), jobActs(j), j);
   }
   return out.sort((x, y) => x.rank - y.rank || x.due.localeCompare(y.due));
 }
@@ -237,11 +241,11 @@ function drawBox(need) {
   $("count").hidden = !n;
   $("count").textContent = n;
   if ($("boxsay").textContent !== say) $("boxsay").textContent = say;
-  if (!demo) document.title = (n ? `(${n}) ` : "") + "JobBot";
+  if (!demo) document.title = (n ? `(${n}) ` : "") + "Gigsy";
   const extra = data && [!data.telegram && "phone alerts", !data.gmail && "LinkedIn tracking"].filter(Boolean).join(" and ");
   $("notes").replaceChildren(...[
     n ? el("ul", { class: "sheet" }, (few ? need.slice(0, NOTES) : need).map((x) => x.node))
-      : el("div", { class: "note calm" }, el("h3", {}, "Nothing needs you"), el("p", {}, "JobBot is getting on with it. When it needs an answer, a note shows up here.")),
+      : el("div", { class: "note calm" }, el("h3", {}, "Nothing needs you"), el("p", {}, "Gigsy is getting on with it. When it needs an answer, a note shows up here.")),
     n > NOTES + 1 ? button(few ? `Show all ${n}` : "Show fewer", "needsall", () => { needsAll = !needsAll; draw(); }, "all") : null,
     extra ? el("p", { class: "extra" }, `Optional: ${extra} can still be connected. Ask Claude to set it up with you.`) : null,
   ].filter(Boolean));
@@ -285,14 +289,14 @@ function overview(g) {
   const tile = (key, n, text) => el("a", { class: "tile", href: "#" + key }, el("b", {}, n.toLocaleString("en")), el("span", {}, text));
   return [
     el("div", { class: "tiles" }, tile("all", g.all.length, "Open jobs"), tile("strong", g.strong.length, "Good matches"), tile("applied", g.applied.length, "Sent so far"), tile("all", soon, "Close in 3 days")),
-    section("Next in line", null, ready.length ? el("ul", { class: "sheet cards" }, ready.map(card)) : el("p", { class: "empty" }, "Nothing is lined up. Good matches show here before JobBot sends them.")),
+    section("Next in line", null, ready.length ? el("ul", { class: "sheet cards" }, ready.map(card)) : el("p", { class: "empty" }, "Nothing is lined up. Good matches show here before Gigsy sends them.")),
     section("How a job moves", null, journey(g)),
     section("Closing soon", closing.length > CLOSING ? seeAll("all", `See all ${g.all.length}`) : null,
       closing.length ? list(closing.slice(0, CLOSING).map(jobRow)) : el("p", { class: "empty" }, ready.length ? "No other open jobs right now." : EMPTY.all)),
     section("Sent lately", data.applied.length > SENT ? seeAll("applied", `See all ${data.applied.length}`) : null,
       data.applied.length ? list(data.applied.slice(0, SENT).map(appliedRow)) : el("p", { class: "empty" }, EMPTY.applied),
       el("p", { class: "sum" }, `${since(7)} sent in the last 7 days, ${since(30)} in the last 30.` + (data.gmail ? ` ${data.linkedin}` : ""))),
-    section("What JobBot did", null, data.log.length ? el("ul", { class: "log" }, data.log.map((x) => el("li", {}, el("time", {}, cap(stamp(x))), el("span", {}, plain(x.slice(16).trim()))))) : el("p", { class: "empty" }, "Nothing yet.")),
+    section("What Gigsy did", null, data.log.length ? el("ul", { class: "log" }, data.log.map((x) => el("li", {}, el("time", {}, cap(stamp(x))), el("span", {}, plain(x.slice(16).trim()))))) : el("p", { class: "empty" }, "Nothing yet.")),
   ];
 }
 
@@ -313,13 +317,13 @@ function draw() {
   if (data) {
     const g = groups(data.open.filter((j) => !need.some((n) => n.job === j))), v = view, boxed = groups(data.open)[v]?.length - g[v]?.length;
     drawTop(g);
-    $("view").replaceChildren(...(v === "home" ? overview(g) : [section(VIEWS[v], null,
-      g[v].length ? list(g[v].map(v === "applied" ? appliedRow : jobRow)) : el("p", { class: "empty" }, EMPTY[v]),
+    $("view").replaceChildren(...(v === "home" ? overview(g) : v === "applied" ? sentView() : [section(VIEWS[v], null,
+      g[v].length ? list(g[v].map(jobRow)) : el("p", { class: "empty" }, EMPTY[v]),
       boxed ? el("p", { class: "sum" }, `${plural(boxed, "more job is", "more jobs are")} in the Needs you box.`) : "")]));
   } else if (lost) {
     $("state").textContent = "No contact";
     $("power").className = "power off";
-    $("line").textContent = "This screen cannot reach JobBot. The Needs you box says what to do.";
+    $("line").textContent = "This screen cannot reach Gigsy. The Needs you box says what to do.";
   }
   if (key && document.activeElement === document.body) { // redrawing removed the focused button: go to its copy, or the row now in its place
     const rows = at && sheets()[at[0]]?.children, next = rows?.[Math.min(at[1], rows.length - 1)];
@@ -358,10 +362,10 @@ async function press(what, fields) {
   if (demo) { say(demoAct(what, fields)); return draw(); }
   try {
     const r = await fetch("act", { method: "POST", body: new URLSearchParams({ ...fields, do: what, token: data.token }) });
-    if (r.status === 403) say("JobBot restarted, so that press was not saved. Press it again.");
+    if (r.status === 403) say("Gigsy restarted, so that press was not saved. Press it again.");
     else if (r.ok || r.status === 503) say((await r.json()).note);
     else throw new Error();
-  } catch { say("Not saved: this screen cannot reach JobBot. The Needs you box says what to do."); }
+  } catch { say("Not saved: this screen cannot reach Gigsy. The Needs you box says what to do."); }
   load();
 }
 
